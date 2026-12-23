@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="wasali-build" content="wz-app-account-2026-12-23-2">
+<meta name="wasali-build" content="wz-app-account-2026-12-23-3">
 <meta name="theme-color" content="#FB6410">
 <title>وصلي — تطبيق العميل · حسابي</title>
 <style>
@@ -402,6 +402,12 @@ a.arow:hover{background:#FFF7F2}
   .arow__d{font-size:10.5px}
   .addbtn{height:32px;font-size:11px}
 
+
+@media (max-width:1079px){
+  .acc__grid{grid-template-columns:minmax(0,1fr)!important}
+  .acc__col{min-width:0}
+  .acc__grid > *{min-width:0}
+}
 
 html,body{height:100%}
 body{background:radial-gradient(900px 520px at 50% -8%, #FFEDE2 0%, rgba(255,237,226,0) 70%), linear-gradient(180deg,#FBF7F4 0%,#F3EDE9 100%); display:flex; flex-direction:column; align-items:center; padding:26px 16px 34px; min-height:100%}
