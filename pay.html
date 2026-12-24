@@ -1065,7 +1065,7 @@ window.WZDB = (function(){
     try {
       var bd = document.createElement('div');
       bd.style.cssText = 'position:fixed;bottom:6px;left:6px;z-index:99999;background:#111;color:#7CFC00;font:11px monospace;padding:4px 7px;border-radius:6px';
-      bd.textContent = 'BUILD wz-app-pay-2026-12-23-23';
+      bd.textContent = 'BUILD wz-app-pay-2026-12-24-0945';
       document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(bd); });
       if (document.body) document.body.appendChild(bd);
     } catch(e) {}
@@ -1093,6 +1093,8 @@ window.WZDB = (function(){
         return String(o.orderNo || '').toLowerCase().indexOf(want) !== -1 || o.id === id || o.uuid === id;
       })[0];
       order = hit; READ_DONE = true;
+      // an old or deleted order id must not sit on «بنقرا الطلب…» forever
+      if (!hit) { showMissing(); return; }
       method = (hit.method === 'instapay' || hit.method === 'vodafone' || hit.method === 'etisalat') ? hit.method : 'etisalat';
       paintOrder(); paintMethod(); gate();
       var st = await WZDB.settings();
@@ -1202,7 +1204,7 @@ window.WZDB = (function(){
     if (route) return route;
     return 'online';
   }
-  function methodSet(){ var m = order ? ((order.raw && order.raw.payment_method) || order.method || '') : ''; return m !== ''; }
+  function methodSet(){ var m = order ? ((order.raw && order.raw.payment_method) || '') : ''; return m !== ''; }
   function payState(){
     var st = order ? order.dbStatus : '';
     var hasPrice = priceNum() !== null;
@@ -1253,6 +1255,8 @@ window.WZDB = (function(){
     var ban = document.getElementById('payBanner');
     if (ban) ban.style.display = (stt === 'pay' || stt === 'agree' || stt === 'rejected') ? '' : 'none';
     show('.mtabs', formOn); show('.pgrid', formOn);
+    show('.mtitle', formOn);
+    show('.sender', formOn); show('.psend', formOn); show('.pnote', formOn); show('#whyTxt', formOn);
     show('#cashLink', stt === 'pay');
     // the agree action stays available the whole time the order is unpaid, so a return visit
     // always has a way forward; it disappears only once the payment is in

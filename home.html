@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="wasali-build" content="wz-app-2026-12-23-a14">
+<meta name="wasali-build" content="wz-app-2026-12-24-0945">
 <meta name="theme-color" content="#FB6410">
 <title>وصلي — تطبيق العميل</title>
 <style>
@@ -560,7 +560,436 @@ img,svg{max-width:100%}
 })();
 </script>
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>__WZDB__</script>
+<script>
+window.WZDB = (function(){
+  var URL = 'https://ujqfrnwrjytbzgaufjmj.supabase.co';
+  var KEY = 'sb_publishable_02_oQzbVaGuwcjcVIrEikQ_9LYFG_FB';
+  var sb = null;
+  function make(){ try { if (window.supabase && supabase.createClient) { sb = supabase.createClient(URL, KEY); } } catch(e) {} return sb; }
+  make();
+  // The SDK can arrive late or from a flaky host: wait for it and fall back to a second host
+  // instead of leaving every read returning null for the life of the page.
+  var ready = new Promise(function(res){
+    if (make()) return res(sb);
+    var tries = 0;
+    var t = setInterval(function(){
+      if (make()) { clearInterval(t); return res(sb); }
+      tries++;
+      if (tries === 8) {
+        try {
+          var el = document.createElement('script');
+          el.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+          document.head.appendChild(el);
+        } catch(e) {}
+      }
+      if (tries > 80) { clearInterval(t); res(null); }
+    }, 250);
+  });
+  var cache = { user: null, role: 'customer' };
+  var lastErr = '';
+  function lastError(){ return lastErr; }
+  // raw Postgres text never reaches the customer: map it, and keep the real one in the console
+  function dbErrorText(msg){
+    var m = String(msg || '');
+    if (/orders_customer_id_fkey|foreign key|violates foreign key/i.test(m)) return 'الجلسة قديمة، سجّل خروج وادخل تاني';
+    if (/duplicate key|23505/i.test(m)) return 'الطلب اتسجل خلاص، افتح «طلباتي»';
+    if (/row-level security|42501/i.test(m)) return 'الجلسة قديمة، سجّل خروج وادخل تاني';
+    if (/can no longer be cancelled/i.test(m)) return 'مبقاش ينفع تلغي الطلب، المندوب اتحرك خلاص';
+    if (/not approved yet/i.test(m)) return 'الطلب لسه مستني موافقة صاحب الشغل';
+    if (/not waiting for payment/i.test(m)) return 'الطلب مش مستني دفع دلوقتي — حالته اتغيرت';
+    if (/not a cash order/i.test(m)) return 'ده مش طلب كاش';
+    if (/does not belong to you|not your order/i.test(m)) return 'الطلب ده مش بتاعك';
+    if (/price has not been set/i.test(m)) return 'السعر لسه متحددش';
+    if (/22023/i.test(m)) return 'الطلب حالته اتغيرت، جرب تحدّث الصفحة';
+    return 'حصلت مشكلة، جرب تاني';
+  }
+  var lastErrText = '';
+  function lastErrorText(){ return lastErrText; }
+  // a token for a deleted account is still "valid": check the profiles row really exists
+  var guardDone = false;
+  async function guardSession(){
+    if (guardDone) return true;
+    guardDone = true;
+    try {
+      var c = sb || await ready; if (!c) return true;
+      var s = await c.auth.getSession();
+      var u = s && s.data && s.data.session && s.data.session.user;
+      if (!u) return true;
+      var p = await c.from('profiles').select('id').eq('id', u.id).maybeSingle();
+      if (!p || p.error || p.data) return true;      // an error is not proof the row is gone
+      try { await c.auth.signOut(); } catch(e){}
+      try { localStorage.removeItem('wz_session'); } catch(e){}
+      var here = (location.pathname.split('/').pop() || 'index.html');
+      if (here !== 'index.html' && here !== '') location.replace('index.html?stale=1');
+      return false;
+    } catch(e){ return true; }
+  }
+  // DB status <-> page status
+  var TO_DB = { pending_payment: 'awaiting_payment' };
+  var TO_PAGE = { awaiting_payment: 'pending_payment' };
+  function pageStatus(s){ return TO_PAGE[s] || s; }
+  function dbStatus(s){ return TO_DB[s] || s; }
+
+  async function session(){
+    var c = sb || await ready;
+    if (!c) return null;
+    try { var r = await c.auth.getSession(); var s = r && r.data && r.data.session; return s || null; } catch(e){ return null; }
+  }
+  async function me(){
+    var s = await session();
+    if (!s || !s.user) return null;
+    cache.user = s.user;
+    var role = ((s.user.user_metadata && (s.user.user_metadata.role || s.user.user_metadata.user_role)) || '').toLowerCase();
+    if (!role) {
+      try {
+        var c0 = sb || await ready;
+        var p = c0 ? await c0.from('profiles').select('role,full_name,phone').eq('id', s.user.id).maybeSingle() : null;
+        if (p && p.data) { role = (p.data.role || '').toLowerCase(); cache.profile = p.data; }
+      } catch(e) {}
+    }
+    cache.role = role || 'customer';
+    return { id: s.user.id, email: s.user.email, role: cache.role, profile: cache.profile || null };
+  }
+
+  // a transposed pair puts Egypt's latitude in the longitude column; inside Egypt lat < lng almost always
+  // every internal link carries the build version, so a deploy always gets a fresh URL
+  function vurl(u){
+    if (!u || /^(https?:|tel:|mailto:|#)/.test(u)) return u;
+    var b = window.WZ_BUILD || '';
+    if (!b) { var m = document.querySelector('meta[name="wasali-build"]'); b = m ? (m.getAttribute('content') || '') : ''; }
+    if (!b) return u;
+    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(b);
+  }
+  // a nav link to track.html must carry the order it is for; the page never guesses an id
+  async function fixTrackLinks(){
+    try {
+      var as = document.querySelectorAll('a[href^="track.html"]');
+      if (!as.length) return;
+      var need = false;
+      for (var i = 0; i < as.length; i++) if (!/[?&]id=/.test(as[i].getAttribute('href') || '')) need = true;
+      if (!need) return;
+      var list = await orders();
+      var live = (list || []).filter(function(o){ return ['delivered','cancelled','rejected'].indexOf(o.dbStatus) === -1; })[0];
+      for (var j = 0; j < as.length; j++) {
+        var h = as[j].getAttribute('href') || '';
+        if (/[?&]id=/.test(h)) continue;
+        as[j].setAttribute('href', live ? ('track.html?id=' + encodeURIComponent(live.orderNo || live.id)) : 'orders.html');
+      }
+    } catch(e) {}
+  }
+  function versionLinks(){
+    try {
+      var as = document.querySelectorAll('a[href]');
+      for (var i = 0; i < as.length; i++) {
+        var h = as[i].getAttribute('href');
+        if (!h || /^(https?:|tel:|mailto:|#)/.test(h) || /[?&]v=/.test(h)) continue;
+        if (!/\.html(\?|$)/.test(h)) continue;
+        as[i].setAttribute('href', vurl(h));
+      }
+    } catch(e) {}
+  }
+  // one place decides how an address is shown: never a bare coordinate pair
+  function addressText(v){
+    var t = String(v == null ? '' : v).trim();
+    if (!t) return 'الموقع متحدد على الخريطة';
+    if (/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(t)) return 'الموقع متحدد على الخريطة';
+    return t;
+  }
+  // the number alone: whole pounds print without a decimal part
+  function moneyNum(n){
+    if (n == null || n === '' || !isFinite(Number(n))) return '';
+    var v = Number(n);
+    var str = (Math.round(v * 100) % 100 === 0) ? String(Math.round(v)) : String(Math.round(v * 100) / 100);
+    return str.replace(/[0-9]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+  }
+  // one place decides how money is shown: Arabic-Indic digits, one unit, bidi-isolated
+  function moneyText(n){
+    if (n == null || n === '' || !isFinite(Number(n))) return '';
+    var d = String(Math.round(Number(n) * 100) / 100).replace(/[0-9]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+    return '<bdi dir="rtl">' + d + ' ج.م</bdi>';
+  }
+  function fixPair(la, ln){
+    var a = (la == null || la === '') ? null : Number(la);
+    var b = (ln == null || ln === '') ? null : Number(ln);
+    if (a === null || b === null || !isFinite(a) || !isFinite(b)) return { lat: null, lng: null };
+    if (Math.abs(a) > 90) return { lat: b, lng: a };          // obvious transposition
+    if (a > b && a > 22 && a < 32 && b > 22 && b < 32) return { lat: b, lng: a };  // Egypt heuristic
+    return { lat: a, lng: b };
+  }
+  function mapOrder(o){
+    return {
+      id: '#' + String(o.order_no || '').replace(/^WS-/, ''),
+      uuid: o.id,
+      orderNo: o.order_no,
+      type: o.kind,
+      title: o.title || (o.items && o.items[0] && o.items[0].name) || 'طلب',
+      from: addressText(o.pickup_address),
+      to: addressText(o.dropoff_address),
+      lat: fixPair(o.pickup_lat, o.pickup_lng).lat, lng: fixPair(o.pickup_lat, o.pickup_lng).lng,
+      toLat: fixPair(o.dropoff_lat, o.dropoff_lng).lat, toLng: fixPair(o.dropoff_lat, o.dropoff_lng).lng,
+      customer: o.customer_name,
+      phone: o.customer_phone,
+      method: o.payment_method || '',
+      price: o.price != null ? Number(o.price) : (o.delivery_fee != null ? Number(o.delivery_fee) : null),
+      status: pageStatus(o.status),
+      dbStatus: o.status,
+      approved: o.approved === true,
+      priceAgreedAt: o.price_agreed_at || null,
+      approvedAt: o.approved_at || null,
+      courier: o.courier_id || null,
+      driverStage: o.status === 'picked_up' ? 'picked' : (o.status === 'delivered' ? 'delivered' : (o.courier_id ? 'accepted' : '')),
+      when: o.created_at ? new Date(o.created_at).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '',
+      createdAt: o.created_at ? new Date(o.created_at).getTime() : 0,
+      screenshot: o.payment_ref || null,
+      raw: o
+    };
+  }
+
+  async function orders(){
+    var u = await me();
+    // on a cold page load the session may still be restoring: never report "no orders" for that
+    for (var i = 0; i < 8 && !u; i++) {
+      await new Promise(function(r){ setTimeout(r, 400); });
+      u = await me();
+    }
+    if (!u) return null;
+    var c = sb || await ready; if (!c) return null;
+    var q = c.from('orders').select('*').order('created_at', { ascending: false }).limit(60);
+    if (u.role === 'courier') q = q.or('courier_id.eq.' + u.id + ',and(courier_id.is.null,status.eq.confirmed)');
+    else if (u.role !== 'admin') q = q.eq('customer_id', u.id);
+    var r = await q;
+    if (r.error) return null;
+    return (r.data || []).map(mapOrder);
+  }
+
+  async function createOrder(o){
+    var u = await me(); if (!u) return null;
+    var row = {
+      kind: o.type || 'deliver',
+      title: o.title || 'طلب',
+      pickup_address: o.from || '—',
+      dropoff_address: o.to || '—',
+      customer_name: o.customer || (u.profile && u.profile.full_name) || '',
+      customer_phone: o.phone || (u.profile && u.profile.phone) || '',
+      payment_method: o.method === 'etisalat' || o.method === 'instapay' || o.method === 'vodafone' ? o.method : 'cash'
+    };
+    if (o.notes) row.notes = o.notes;
+    if (o.lat != null && o.lng != null && o.lat !== '' && o.lng !== '') {
+      row.pickup_lat = Number(o.lat); row.pickup_lng = Number(o.lng);
+    }
+    lastErr = '';
+    var r = await sb.from('orders').insert(row).select().single();
+    if (r.error) {
+      console.error('[db] createOrder', r.error);
+      lastErr = r.error.message || 'insert failed';
+      lastErrText = dbErrorText(lastErr);
+      return null;
+    }
+    return mapOrder(r.data);
+  }
+
+  async function update(idOrUuid, patch){
+    var uuid = String(idOrUuid).indexOf('-') !== -1 ? idOrUuid : null;
+    if (!uuid) {
+      var list = await orders(); if (!list) return null;
+      var hit = list.filter(function(x){ return x.id === idOrUuid || x.orderNo === idOrUuid; })[0];
+      if (!hit) return null; uuid = hit.uuid;
+    }
+    lastErr = '';
+    var c = sb || await ready; if (!c) return null;
+    var r = await c.from('orders').update(patch).eq('id', uuid).select().single();
+    if (r.error) { lastErr = r.error.message || 'update failed'; return null; }
+    return mapOrder(r.data);
+  }
+  function setStatus(id, s, extra){ return update(id, Object.assign({ status: dbStatus(s) }, extra || {})); }
+  function setPrice(id, price){ return update(id, { price: price, delivery_fee: price, status: 'awaiting_payment' }); }
+
+  async function settings(){
+    var c = sb || await ready; if (!c) return null;
+    try { var r = await c.from('payment_settings').select('*').maybeSingle(); return (r && r.data) || null; } catch(e){ return null; }
+  }
+  // receipts live in a private bucket: the path starts with the order uuid, that is what the policies check
+  async function uploadReceipt(orderId, file){
+    var c = sb || await ready; if (!c) { lastErr = 'مفيش اتصال'; return null; }
+    var safe = String(file.name || 'receipt').replace(/[^\w.\-]+/g, '_');
+    var key = orderId + '/' + Date.now() + '-' + safe;
+    var r = await c.storage.from('receipts').upload(key, file, { upsert: true, contentType: file.type || 'image/png' });
+    if (r.error) { lastErr = r.error.message || 'upload failed'; return null; }
+    return key;
+  }
+  async function receiptUrl(key){
+    var c = sb || await ready; if (!c) return null;
+    if (!key) return null;
+    var r = await c.storage.from('receipts').createSignedUrl(key, 3600);
+    if (r.error) { lastErr = r.error.message; return null; }
+    return (r.data && r.data.signedUrl) || null;
+  }
+  // the two payment RPCs own the status move so a customer cannot write status directly
+  async function submitProof(orderId, o){
+    var c = sb || await ready; if (!c) { lastErr = 'مفيش اتصال'; return null; }
+    o = o || {};
+    var args = { p_order_id: orderId, p_method: o.method || 'wallet',
+                 p_amount: o.amount != null ? Number(o.amount) : null, p_receipt_path: o.receipt || null };
+    if (o.sender) args.p_sender_phone = o.sender;
+    var r = await c.rpc('submit_payment_proof', args);
+    // the sender column may not be live yet: fall back to the shape without it
+    if (r.error && o.sender && /could not find the function|does not exist|PGRST202/i.test(r.error.message || '')) {
+      delete args.p_sender_phone;
+      r = await c.rpc('submit_payment_proof', args);
+    }
+    if (r.error) { lastErr = r.error.message || 'rpc failed'; return null; }
+    return r.data || true;
+  }
+  async function payCash(orderId){
+    var c = sb || await ready; if (!c) { lastErr = 'مفيش اتصال'; return null; }
+    var r = await c.rpc('pay_cash', { p_order_id: orderId });
+    if (r.error) { lastErr = r.error.message || 'rpc failed'; return null; }
+    return r.data || true;
+  }
+  // the customer's transfer receipt: one row in payment_proofs, the admin approves it
+  async function proof(orderId, o){
+    var u = await me(); if (!u) { lastErr = 'مفيش جلسة'; return null; }
+    var c = sb || await ready; if (!c) { lastErr = 'مفيش اتصال'; return null; }
+    o = o || {};
+    var row = { order_id: orderId, uploaded_by: u.id, method: o.method || 'wallet',
+                amount: o.amount != null ? Number(o.amount) : null, receipt_path: o.receipt || null };
+    var r = await c.from('payment_proofs').insert(row).select().single();
+    if (r.error) { lastErr = r.error.message || 'insert failed'; return null; }
+    return r.data;
+  }
+  async function saveSettings(row){
+    if (!sb) return null;
+    var u = await me(); if (!u || u.role !== 'admin') return null;
+    var r = await sb.from('payment_settings').update(Object.assign({ updated_by: u.id, updated_at: new Date().toISOString() }, row)).eq('id', true).select().single();
+    return (r && r.data) || null;
+  }
+
+  async function couriers(){
+    if (!sb) return null;
+    try {
+      var r = await sb.from('couriers').select('profile_id, vehicle, active').eq('active', true).limit(40);
+      if (r.error) return null;
+      var rows = r.data || [];
+      // names live on profiles: read them in a second query so a missing or ambiguous
+      // relationship can never blank out a name
+      var ids = rows.map(function(c){ return c.profile_id; }).filter(Boolean);
+      var people = {};
+      if (ids.length) {
+        try {
+          var pr = await sb.from('profiles').select('id, full_name, phone').in('id', ids);
+          (pr && pr.data || []).forEach(function(p){ people[p.id] = p; });
+        } catch(e) {}
+      }
+      var map = {};
+      try {
+        var av = await sb.from('courier_availability').select('profile_id, is_available, is_online');
+        (av && av.data || []).forEach(function(a){ map[a.profile_id] = a; });
+      } catch(e) {}
+      return rows.map(function(c){
+        var p = people[c.profile_id] || {};
+        return { id: c.profile_id, name: p.full_name || 'مندوب من غير اسم', phone: p.phone || '',
+                 vehicle: c.vehicle || '', available: !!(map[c.profile_id] && map[c.profile_id].is_available) };
+      });
+    } catch(e){ return null; }
+  }
+  async function customers(){
+    if (!sb) return null;
+    try {
+      var r = await sb.from('profiles').select('id, full_name, phone, created_at').eq('role', 'customer').order('created_at', { ascending: false }).limit(60);
+      if (r.error) return null;
+      return (r.data || []).map(function(p){ return { id: p.id, name: p.full_name || 'من غير اسم', phone: p.phone || '' }; });
+    } catch(e){ return null; }
+  }
+
+  // privileged account creation: a Postgres function that checks the caller is an admin
+  async function createAccount(payload){
+    if (!sb) return { ok: false, error: 'no client' };
+    lastErr = '';
+    try {
+      var r = await sb.rpc('admin_create_account', payload);
+      if (r.error) { lastErr = r.error.message || 'rpc failed'; return { ok: false, code: r.error.code || '', error: lastErr }; }
+      return { ok: true, data: r.data };
+    } catch(e) { lastErr = (e && e.message) || 'rpc failed'; return { ok: false, error: lastErr }; }
+  }
+
+  async function favorites(){
+    if (!sb) return null;
+    var u = await me(); if (!u) return null;
+    try {
+      var r = await sb.from('customer_favorites').select('courier_id').eq('customer_id', u.id);
+      if (r.error) return null;
+      return (r.data || []).map(function(x){ return x.courier_id; });
+    } catch(e){ return null; }
+  }
+  async function addFavorite(courierId){
+    var u = await me(); if (!u) return null;
+    var r = await sb.from('customer_favorites').insert({ customer_id: u.id, courier_id: courierId });
+    return !r.error;
+  }
+  async function removeFavorite(courierId){
+    var u = await me(); if (!u) return null;
+    var r = await sb.from('customer_favorites').delete().eq('customer_id', u.id).eq('courier_id', courierId);
+    return !r.error;
+  }
+
+  // the price-agree write belongs to the RPC, not a raw update: it enforces the state machine
+  async function confirmPrice(orderUuid){
+    var c = sb || await ready;
+    lastErr = ''; lastErrText = '';
+    if (!c) { lastErrText = 'مفيش اتصال'; return { ok: false, error: lastErrText }; }
+    try {
+      var r = await c.rpc('customer_confirm_price', { p_order_id: orderUuid });
+      if (r.error) {
+        console.error('[db] confirmPrice', r.error);
+        var m = String(r.error.message || ''), code = String(r.error.code || '');
+        if (code === '42501' || /does not belong to you/i.test(m)) lastErrText = 'الطلب ده مش بتاعك';
+        else if (/price has not been set/i.test(m)) lastErrText = 'السعر لسه متحددش';
+        else if (/not waiting for your confirmation/i.test(m)) lastErrText = 'الطلب مش مستني موافقتك دلوقتي';
+        else if (/not waiting for payment/i.test(m)) lastErrText = 'الطلب مش مستني دفع دلوقتي — حالته اتغيرت';
+        else if (code === '22023') lastErrText = m;
+        else lastErrText = 'حصلت مشكلة، جرب تاني';
+        lastErr = m;
+        return { ok: false, error: lastErrText };
+      }
+      return { ok: true, data: r.data };
+    } catch(e) {
+      console.error('[db] confirmPrice threw', e);
+      lastErrText = 'حصلت مشكلة، جرب تاني';
+      return { ok: false, error: lastErrText };
+    }
+  }
+  // shop identity (area, scope, hours, whatsapp) comes from settings; an empty value hides the element
+  async function applyShopSettings(){
+    try {
+      var st = await settings(); if (!st) return;
+      var MAP = { area: st.service_area, scope: st.delivery_scope, hours: st.working_hours, whatsapp: st.whatsapp_number };
+      Object.keys(MAP).forEach(function(k){
+        var v = MAP[k]; if (v == null) return;
+        v = String(v).trim();
+        var els = document.querySelectorAll('[data-shop="' + k + '"]');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (!v) { el.style.display = 'none'; continue; }
+          el.style.display = '';
+          if (el.tagName === 'A') {
+            var digits = v.replace(/[^0-9]/g, '');
+            el.setAttribute('href', k === 'whatsapp' ? ('https://wa.me/' + digits) : el.getAttribute('href'));
+            if (el.textContent.trim()) el.textContent = el.textContent;
+          } else { el.textContent = v; }
+        }
+      });
+    } catch(e) {}
+  }
+  setTimeout(function(){ try { guardSession(); } catch(e){} } , 400);
+  setTimeout(function(){ try { applyShopSettings(); } catch(e){} }, 500);
+  setTimeout(function(){ try { versionLinks(); } catch(e){} }, 600);
+  setTimeout(function(){ try { fixTrackLinks(); } catch(e){} }, 900);
+  return { sb: sb, lastError: lastError, lastErrorText: lastErrorText, dbErrorText: dbErrorText, guardSession: guardSession, confirmPrice: confirmPrice, applyShopSettings: applyShopSettings, addressText: addressText, vurl: vurl, fixTrackLinks: fixTrackLinks, versionLinks: versionLinks, moneyText: moneyText, moneyNum: moneyNum, customers: customers, createAccount: createAccount, session: session, me: me, orders: orders, createOrder: createOrder, update: update,
+           setStatus: setStatus, setPrice: setPrice, settings: settings, saveSettings: saveSettings, proof: proof, submitProof: submitProof, payCash: payCash, uploadReceipt: uploadReceipt, receiptUrl: receiptUrl,
+           couriers: couriers, favorites: favorites, addFavorite: addFavorite, removeFavorite: removeFavorite,
+           pageStatus: pageStatus, mapOrder: mapOrder };
+})();
+</script>
 <script>
 // the tracking card only appears when there is a real order behind it
 (function(){

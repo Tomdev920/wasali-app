@@ -1141,7 +1141,7 @@ window.WZDB = (function(){
     if (nl) nl.hidden = true;
     var t = document.getElementById('liveTitle'); if (t) t.textContent = cur.title || 'طلب جديد';
     var pr = document.getElementById('livePrice'); if (pr) pr.innerHTML = (cur.price != null && cur.price !== '' ? (WZDB.moneyText ? WZDB.moneyText(cur.price) : AR(cur.price)) : 'السعر لسه');
-    var me = document.getElementById('liveMethod'); if (me) me.textContent = METHOD[cur.method] || METHOD.cash;
+    var me = document.getElementById('liveMethod'); if (me) { var pm = (cur.raw && cur.raw.payment_method) || ''; me.textContent = METHOD[pm] || 'لسه ما اتدفعش'; }
     var pill = document.getElementById('livePill');
     // the pill and the state line must say the same thing: both come from MSG below
     var MSG0 = {
@@ -1259,6 +1259,7 @@ window.WZDB = (function(){
                        when: o.when || 'النهاردة', st: o.status === 'delivered' ? 'done' : 'rejected' });
       }
     });
+    var sa=document.getElementById('seeAll'); if(sa) sa.hidden = !rows.length;
     if (!rows.length) { list.innerHTML = '<li class="drow drow--empty" style="border:0;justify-content:center"><p class="drow__m">مفيش طلبات منتهية لسه</p></li>'; return; }
     list.innerHTML = rows.map(function(o){
       var ok = o.st === 'done';
