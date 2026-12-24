@@ -864,6 +864,13 @@ window.WZDB = (function(){
     return t;
   }
   // one place decides how money is shown: Arabic-Indic digits, one unit, bidi-isolated
+  // the number alone: whole pounds print without a decimal part
+  function moneyNum(n){
+    if (n == null || n === '' || !isFinite(Number(n))) return '';
+    var v = Number(n);
+    var str = (Math.round(v * 100) % 100 === 0) ? String(Math.round(v)) : String(Math.round(v * 100) / 100);
+    return str.replace(/[0-9]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'[+c]; });
+  }
   function moneyText(n){
     if (n == null || n === '' || !isFinite(Number(n))) return '';
     var d = String(Math.round(Number(n) * 100) / 100).replace(/[0-9]/g, function(c){ return '٠١٢٣٤٥٦٧٨٩'[+c]; });
