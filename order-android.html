@@ -153,7 +153,8 @@ h1,h2,h3,p{margin:0}
 .box>svg:first-child{width:14px;height:14px;color:#C3AEA6;flex:0 0 auto}
 .box input{flex:1 1 auto;min-width:0;border:0;outline:none;font:inherit;font-size:11.5px;color:#2A2B3D;background:none}
 .box input::placeholder{color:#B9AEA8}
-.locbtn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:8px;background:#FFF1E7;color:#C4562A;font-size:9.5px;font-weight:800;flex:0 0 auto;white-space:nowrap}
+.locauto{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:8px;background:#F4F6F8;color:#5B6470;font-size:9.5px;font-weight:800;flex:0 0 auto;white-space:nowrap}
+.locbtn{display:none;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:8px;background:#FFF1E7;color:#C4562A;font-size:9.5px;font-weight:800;flex:0 0 auto;white-space:nowrap}
 .locbtn svg{width:11px;height:11px}
 
 .pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -418,7 +419,7 @@ h1,h2,h3,p{margin:0}
   <div class="fields">
 <div class="f f--wide">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg>مكانك أو عنوان الاستلام</label>
-  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكانك بالتفصيل..." aria-label="مكانك أو عنوان الاستلام" required><button class="locbtn" type="button" data-loc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></svg>استخدم موقعي</button></div>
+  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكانك بالتفصيل..." aria-label="مكانك أو عنوان الاستلام" required><span class="locauto" id="locAuto">بنحدد مكانك…</span></div>
 </div>
 <div class="f ">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.8h9.6l-1.7 3.7 1.7 3.7H6"/></svg>علامة مميزة</label>
@@ -468,7 +469,7 @@ h1,h2,h3,p{margin:0}
   <div class="fields">
 <div class="f f--wide">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg>مكانك أو عنوان الاستلام</label>
-  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكانك بالتفصيل..." aria-label="مكانك أو عنوان الاستلام" required><button class="locbtn" type="button" data-loc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></svg>استخدم موقعي</button></div>
+  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكانك بالتفصيل..." aria-label="مكانك أو عنوان الاستلام" required><span class="locauto" id="locAuto">بنحدد مكانك…</span></div>
 </div>
 <div class="f ">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.8h9.6l-1.7 3.7 1.7 3.7H6"/></svg>علامة مميزة</label>
@@ -519,7 +520,7 @@ h1,h2,h3,p{margin:0}
   <div class="fields">
 <div class="f f--wide">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg>مكان الركوب</label>
-  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكان الركوب بالتفصيل..." aria-label="مكان الركوب" required><button class="locbtn" type="button" data-loc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></svg>استخدم موقعي</button></div>
+  <div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2c4.6-4.7 7-8 7-11.2a7 7 0 1 0-14 0c0 3.2 2.4 6.5 7 11.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><input type="text" placeholder="اكتب مكان الركوب بالتفصيل..." aria-label="مكان الركوب" required><span class="locauto" id="locAuto">بنحدد مكانك…</span></div>
 </div>
 <div class="f ">
   <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.8h9.6l-1.7 3.7 1.7 3.7H6"/></svg>علامة مميزة</label>
@@ -606,20 +607,42 @@ h1,h2,h3,p{margin:0}
   </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<div class="mapwrap" id="mapWrap" hidden>
-  <div class="mapbox" role="dialog" aria-modal="true" aria-label="تأكيد مكان الاستلام">
-    <p class="maptitle">أكّد مكان الاستلام على الخريطة</p>
-    <p class="maphint">حرّك الدبوس أو دوس على الخريطة لحد ما المكان يبقى صح.</p>
-    <div id="map" class="map"></div>
-    <p class="mapaddr" id="mapAddr">حدد مكانك على الخريطة</p>
-    <p class="mapacc" id="mapAcc"></p>
-    <div class="mapacts">
-      <button type="button" class="mapok" id="mapOk">الموقع صح</button>
-      <button type="button" class="mapno" id="mapNo">إلغاء</button>
-    </div>
-  </div>
-</div>
 <input type="hidden" id="pickLat"><input type="hidden" id="pickLng">
+<script>
+(function(){
+  var lat = document.getElementById('pickLat'), lng = document.getElementById('pickLng');
+  var tag = document.getElementById('locAuto');
+  var addrEl = document.getElementById('pickAddrText');
+  function say2(msg){ var n = document.getElementById('notice'); if (!n) return; n.textContent = msg; n.className = 'notice is-on'; }
+  if (!navigator.geolocation) { if (tag) tag.textContent = 'الجهاز مش بيدعم تحديد الموقع'; return; }
+  if (tag) tag.textContent = 'بنحدد مكانك…';
+  var best = null, wid = null, stop = null;
+  function finish(){
+    if (wid !== null) { try { navigator.geolocation.clearWatch(wid); } catch(e) {} wid = null; }
+    if (stop) { clearTimeout(stop); stop = null; }
+    if (!best) { if (tag) tag.textContent = 'محتاج تسمح بالوصول للموقع'; say2('لازم تسمح بالوصول للموقع عشان نعرف مكان الاستلام'); return; }
+    lat.value = best.coords.latitude; lng.value = best.coords.longitude;
+    if (tag) tag.textContent = 'اتحدد مكانك تلقائيًا';
+    var la = best.coords.latitude, ln = best.coords.longitude;
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + la + '&lon=' + ln + '&accept-language=ar')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var name = d && d.display_name ? String(d.display_name) : '';
+        var parts = name.split(',').map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 4);
+        var txt = parts.length ? parts.join('، ') : 'الموقع متحدد على الخريطة';
+        if (addrEl) addrEl.textContent = txt;
+        var inp = document.querySelector('input[placeholder*="مكانك"], input[placeholder*="مكان الركوب"]');
+        if (inp && !inp.value) inp.value = txt;
+      })
+      .catch(function(){ if (addrEl) addrEl.textContent = 'الموقع متحدد على الخريطة'; });
+  }
+  wid = navigator.geolocation.watchPosition(function(pos){
+    if (!best || (pos.coords.accuracy || 1e9) < (best.coords.accuracy || 1e9)) best = pos;
+    if (best && best.coords.accuracy && best.coords.accuracy <= 20) finish();
+  }, function(){ finish(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+  stop = setTimeout(finish, 10000);
+})();
+</script>
 </main>
 
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>/* وصلي — one order state object shared by order.html, orders.html, pay.html, track.html and admin.html */
@@ -657,7 +680,15 @@ window.WZ = (function(){
     write(l); return out;
   }
   function setStatus(id, s, extra){ return patch(id, Object.assign({status:s}, extra||{})); }
-  function next(id){ var o=get(id); if(!o) return 'orders.html'; return o.status==='pending_payment' ? ('pay.html?id='+o.id) : 'orders.html'; }
+  // one place decides where an order goes next: the stored method, never just the status
+  function next(id){
+    var o = get(id); if (!o) return 'orders.html';
+    var m = (o.method || (o.raw && o.raw.payment_method) || '');
+    var no = String(o.orderNo || o.id || '').replace(/^#/, '');
+    if (m === 'cash') return 'track.html?id=' + encodeURIComponent(no);
+    if (m === 'etisalat' || m === 'vodafone' || m === 'instapay') return 'pay.html?id=' + encodeURIComponent(no);
+    return 'orders.html';
+  }
   return {KEY:KEY, LABEL:LABEL, TONE:TONE, all:all, get:get, create:create, patch:patch, setStatus:setStatus, next:next,
           label:function(s){ return LABEL[s]||LABEL.draft; }, tone:function(s){ return TONE[s]||'grey'; }};
 })();
@@ -753,6 +784,42 @@ window.WZDB = (function(){
   }
 
   // a transposed pair puts Egypt's latitude in the longitude column; inside Egypt lat < lng almost always
+  // every internal link carries the build version, so a deploy always gets a fresh URL
+  function vurl(u){
+    if (!u || /^(https?:|tel:|mailto:|#)/.test(u)) return u;
+    var b = window.WZ_BUILD || '';
+    if (!b) { var m = document.querySelector('meta[name="wasali-build"]'); b = m ? (m.getAttribute('content') || '') : ''; }
+    if (!b) return u;
+    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'v=' + encodeURIComponent(b);
+  }
+  // a nav link to track.html must carry the order it is for; the page never guesses an id
+  async function fixTrackLinks(){
+    try {
+      var as = document.querySelectorAll('a[href^="track.html"]');
+      if (!as.length) return;
+      var need = false;
+      for (var i = 0; i < as.length; i++) if (!/[?&]id=/.test(as[i].getAttribute('href') || '')) need = true;
+      if (!need) return;
+      var list = await orders();
+      var live = (list || []).filter(function(o){ return ['delivered','cancelled','rejected'].indexOf(o.dbStatus) === -1; })[0];
+      for (var j = 0; j < as.length; j++) {
+        var h = as[j].getAttribute('href') || '';
+        if (/[?&]id=/.test(h)) continue;
+        as[j].setAttribute('href', live ? ('track.html?id=' + encodeURIComponent(live.orderNo || live.id)) : 'orders.html');
+      }
+    } catch(e) {}
+  }
+  function versionLinks(){
+    try {
+      var as = document.querySelectorAll('a[href]');
+      for (var i = 0; i < as.length; i++) {
+        var h = as[i].getAttribute('href');
+        if (!h || /^(https?:|tel:|mailto:|#)/.test(h) || /[?&]v=/.test(h)) continue;
+        if (!/\.html(\?|$)/.test(h)) continue;
+        as[i].setAttribute('href', vurl(h));
+      }
+    } catch(e) {}
+  }
   // one place decides how an address is shown: never a bare coordinate pair
   function addressText(v){
     var t = String(v == null ? '' : v).trim();
@@ -1047,7 +1114,9 @@ window.WZDB = (function(){
   }
   setTimeout(function(){ try { guardSession(); } catch(e){} } , 400);
   setTimeout(function(){ try { applyShopSettings(); } catch(e){} }, 500);
-  return { sb: sb, lastError: lastError, lastErrorText: lastErrorText, dbErrorText: dbErrorText, guardSession: guardSession, confirmPrice: confirmPrice, applyShopSettings: applyShopSettings, addressText: addressText, moneyText: moneyText, moneyNum: moneyNum, customers: customers, createAccount: createAccount, session: session, me: me, orders: orders, createOrder: createOrder, update: update,
+  setTimeout(function(){ try { versionLinks(); } catch(e){} }, 600);
+  setTimeout(function(){ try { fixTrackLinks(); } catch(e){} }, 900);
+  return { sb: sb, lastError: lastError, lastErrorText: lastErrorText, dbErrorText: dbErrorText, guardSession: guardSession, confirmPrice: confirmPrice, applyShopSettings: applyShopSettings, addressText: addressText, vurl: vurl, fixTrackLinks: fixTrackLinks, versionLinks: versionLinks, moneyText: moneyText, moneyNum: moneyNum, customers: customers, createAccount: createAccount, session: session, me: me, orders: orders, createOrder: createOrder, update: update,
            setStatus: setStatus, setPrice: setPrice, settings: settings, saveSettings: saveSettings, proof: proof, submitProof: submitProof, payCash: payCash, uploadReceipt: uploadReceipt, receiptUrl: receiptUrl,
            couriers: couriers, favorites: favorites, addFavorite: addFavorite, removeFavorite: removeFavorite,
            pageStatus: pageStatus, mapOrder: mapOrder };
